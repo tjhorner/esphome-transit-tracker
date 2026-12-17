@@ -14,7 +14,7 @@ from esphome.components.esp32 import (
 _MINIMUM_ESPHOME_VERSION = "2025.11.0"
 
 DEPENDENCIES = ["network", "display", "font", "time", "esp32"]
-AUTO_LOAD = ["json"]
+AUTO_LOAD = ["json", "sha256"]
 
 transit_tracker_ns = cg.esphome_ns.namespace("transit_tracker")
 TransitTracker = transit_tracker_ns.class_("TransitTracker", cg.Component)
@@ -211,3 +211,6 @@ async def to_code(config):
     )
 
     esp32.add_idf_sdkconfig_option("CONFIG_MBEDTLS_CERTIFICATE_BUNDLE", True)
+
+    if hasattr(esp32, "request_tls"):
+        esp32.request_tls()

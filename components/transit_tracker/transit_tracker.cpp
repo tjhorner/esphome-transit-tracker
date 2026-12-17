@@ -6,12 +6,12 @@
 
 #include "esp_heap_caps.h"
 #include "esp_idf_version.h"
-#include "mbedtls/sha256.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 #include "esphome/core/application.h"
 #include "esphome/components/json/json_util.h"
 #include "esphome/components/network/util.h"
+#include "esphome/components/sha256/sha256.h"
 
 namespace esphome {
 namespace transit_tracker {
@@ -26,12 +26,12 @@ static constexpr int STALE_TRIP_SECONDS = 60;
 static std::string compute_device_id() {
   uint8_t mac[6];
   esphome::get_mac_address_raw(mac);
-  uint8_t hash[32];
-  mbedtls_sha256(mac, sizeof(mac), hash, 0);
+  sha256::SHA256 hasher;
+  hasher.init();
+  hasher.add(mac, sizeof(mac));
+  hasher.calculate();
   char hex[65];
-  for (int i = 0; i < 32; i++) {
-    snprintf(hex + i * 2, 3, "%02x", hash[i]);
-  }
+  hasher.get_hex(hex);
   return std::string(hex);
 }
 
