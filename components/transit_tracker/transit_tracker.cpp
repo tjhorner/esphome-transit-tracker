@@ -136,6 +136,10 @@ void TransitTracker::setup() {
 }
 
 void TransitTracker::loop() {
+  if (this->reboot_requested_.exchange(false)) {
+    App.reboot();
+  }
+
   if (this->pending_subscribe_.exchange(false)) {
     this->status_clear_error();
     this->send_subscribe_();
@@ -205,7 +209,7 @@ void TransitTracker::on_disconnect_() {
   if (attempts >= CONNECT_FAILURE_REBOOT_THRESHOLD) {
     ESP_LOGE(TAG, "Could not connect to WebSocket server within %d attempts; rebooting to recover",
              CONNECT_FAILURE_REBOOT_THRESHOLD);
-    App.reboot();
+    this->reboot_requested_ = true;
   }
 }
 

@@ -95,6 +95,7 @@ class TransitTracker : public Component {
     std::atomic<bool> has_ever_connected_{false};
     std::atomic<bool> pending_subscribe_{false};
     std::atomic<bool> fully_closed_{false};
+    std::atomic<bool> reboot_requested_{false};
 
     std::string base_url_;
     std::vector<std::pair<std::string, std::string>> extra_headers_;
